@@ -1,0 +1,36 @@
+# Rocky (Dinamic, 1985) - notas de los graficos de GRAF2
+B 0x497f ===== LOS GRAFICOS: EL CENTRO DE LA PANTALLA Y ROCKY =====
+D 0x497f 0x4a01 centro_05_b Golpe del jugador que entra (tecla 0): el final del dibujo que empieza en 0x4581
+F 0x497f 10,12
+D 0x4a01 0x4e81 centro_06 Golpe del jugador que entra (tecla 1). 96 x 96 pixeles
+F 0x4a01 12
+D 0x4e81 0x5301 centro_07 El rival para el golpe de la tecla 0. 96 x 96 pixeles
+F 0x4e81 12
+D 0x5301 0x5781 centro_08 El rival para el golpe de la tecla 1. 96 x 96 pixeles
+F 0x5301 12
+D 0x5781 0x5c01 centro_09 El jugador para el golpe 3. 96 x 96 pixeles
+F 0x5781 12
+D 0x5c01 0x6081 centro_10 El jugador para el golpe 4. 96 x 96 pixeles
+F 0x5c01 12
+D 0x6081 0x6501 centro_11 La guardia contra el golpe 3 (tecla O). 96 x 96 pixeles
+F 0x6081 12
+D 0x6501 0x6981 centro_12 La guardia contra el golpe 4 (tecla Q). 96 x 96 pixeles
+F 0x6501 12
+D 0x6981 0x6e01 centro_13 El rival levanta el puno: viene el golpe 3. 96 x 96 pixeles
+F 0x6981 12
+D 0x6e01 0x7281 centro_14 El rival levanta el otro puno: viene el golpe 4. 96 x 96 pixeles
+F 0x6e01 12
+D 0x7281 0x7701 centro_15 El logotipo de Dinamic, PRESENTA y ROCKY. 96 x 96 pixeles
+F 0x7281 12
+D 0x7701 0x7b81 centro_16 Cae Rocky: se hunde delante del rival. 96 x 96 pixeles
+F 0x7701 12
+D 0x7b81 0x8001 centro_17 Cae Rocky, mas abajo. 96 x 96 pixeles
+F 0x7b81 12
+D 0x8001 0x8481 centro_18 Rocky en el suelo y el rival con el brazo en alto. 96 x 96 pixeles
+F 0x8001 12
+D 0x8481 0x8901 centro_19 Cae el rival, detras de Rocky. 96 x 96 pixeles
+F 0x8481 12
+D 0x8901 0x8d81 centro_20 El rival en el suelo y Rocky con el brazo en alto. 96 x 96 pixeles
+F 0x8901 12
+D 0x8d81 0x9000 retrato_rocky Rocky, peso pluma, 57 kg: 80 x 64 pixeles menos el ultimo byte, que cae en 0x9000
+F 0x8d81 10

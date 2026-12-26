@@ -1,0 +1,12 @@
+# Rocky (Dinamic, 1985) - notas de la copia de GRAF2
+B 0xcd01 ===== LA COPIA DE GRAF2 =====
+D 0xcd00 0xcd01 cola Un byte entre el final de los graficos y la rutina
+L 0xcd01 baja_graf2 Baja los graficos de 0x867F a su sitio
+C 0xcd01 en la pagina 0 ya no esta la BIOS
+C 0xcd02 nueve nops
+C 0xcd0b donde los ha dejado el BLOAD
+C 0xcd0e donde acabo GRAF1
+C 0xcd11 0x497F a 0x8FFF: pisa la zona de carga por debajo, asi que copia hacia delante
+C 0xcd14 la copia
+C 0xcd16 cinco nops mas
+C 0xcd1b vuelve a 0xD8DC

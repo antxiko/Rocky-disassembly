@@ -1,0 +1,11 @@
+0x983A  # el arranque del juego: el jp de 0xD8F1
+0xA1DA  # baja las rutinas a 0x0100: call de 0xD8E8
+0x95D7  # la vuelta de lee_mando: 0x95D2 mete 0x95D7 en la pila y 0x95D6 salta con jp (hl), o sea un call indirecto
+0x95D9  # leer el joystick: 0x91F1 lo guarda en 0x963D cuando (ix+0) es 0, y 0x95D6 salta a lo que haya en 0x963D
+0x95F2  # leer el teclado: 0x91F9 lo guarda en 0x963D cuando (ix+0) no es 0
+0x99B2  # empezar la fase siguiente por el segundo rival: 0x996D lo guarda en 0x9CF4 y 0x9A7D salta con jp (hl)
+0x99F2  # empezar por el tercero: lo guarda 0x99B3 en 0x9CF4
+0x9A32  # empezar por el cuarto: lo guarda 0x99F3 en 0x9CF4
+0x9A62  # acabar una fase: lo guardan 0x9973, 0x99B9 y 0x99F9 en 0x9CF6 y 0x9A61 salta con jp (hl)
+0x9A81  # acabar la ultima fase: lo guarda 0x9A33 en 0x9CF6
+0x9A7C  # 0x9A39 lo guarda en 0x9CF4, pero ya no se lee: tras 0x9A81 se va a 0x996C, que vuelve a ponerlo

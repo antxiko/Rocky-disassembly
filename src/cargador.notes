@@ -1,0 +1,50 @@
+# Rocky (Dinamic, 1985) - notas del cargador (fichero ROCKY)
+
+B 0xd896 ===== EL QUE CARGA LOS DEMAS FICHEROS =====
+B 0xd896 
+B 0xd896 El BASIC de la cinta es una sola linea, 10 BLOAD"cas:",R, que carga este fichero y salta aqui.
+L 0xd896 carga El arranque. El primer nop es luego la variable con las ranuras que tienen RAM
+L 0xd897 subranuras_con_ram El segundo nop; despues, las subranuras que deja CONF para abre_ram
+L 0xd898 ranuras_del_principio El tercero; despues, las ranuras que habia antes de CONF, para abre_rom
+C 0xd899 0xC3 y 0x00: el codigo de jp 0x0000
+C 0xd89c en 0xFFB1, el gancho H.ERRO: un error de BASIC reinicia el ordenador
+C 0xd8a0 el byte alto del salto
+C 0xd8a3 negro
+C 0xd8a5 BAKCLR, el fondo
+C 0xd8a8 BDRCLR, el borde
+C 0xd8ab modo 2: el grafico de 256 x 192
+C 0xd8af "CAS:CONF"
+C 0xd8b2 la rutina de BLOAD del BASIC, con el nombre en HL, como si lo leyera de un programa
+C 0xd8b5 busca la RAM de las paginas 0 y 1
+C 0xd8b8 "CAS:DIBU"
+C 0xd8be la pantalla de carga
+C 0xd8c1 "CAS:GRAF1"
+C 0xd8c7 abre la RAM en las paginas 0 y 1
+C 0xd8ca baja los graficos a 0x0300
+C 0xd8cd y vuelve la ROM, para seguir cargando
+C 0xd8d0 "CAS:GRAF2"
+C 0xd8d6 abre la RAM otra vez
+C 0xd8d9 baja los graficos a 0x497F
+C 0xd8dc y vuelve la ROM
+C 0xd8df "CAS:ASSEM"
+C 0xd8e5 abre la RAM, ya hasta el final
+C 0xd8e8 baja las rutinas a 0x0100
+C 0xd8eb el codigo de ret
+C 0xd8ed la interrupcion no hace nada
+C 0xd8f1 al juego
+L 0xd8f4 abre_ram Pone RAM en las paginas 0 y 1
+C 0xd8f4 las interrupciones, cortadas: la BIOS deja de estar
+C 0xd8f5 las ranuras que encontro CONF
+C 0xd8fa y las subranuras
+L 0xd901 abre_rom Deja las ranuras como estaban al arrancar
+C 0xd901 lo que habia antes de CONF
+D 0xd908 0xd913 nombre_conf "CAS:CONF":
+F 0xd908 11
+D 0xd913 0xd91e nombre_dibu "CAS:DIBU":
+F 0xd913 11
+D 0xd91e 0xd92a nombre_graf1 "CAS:GRAF1":
+F 0xd91e 12
+D 0xd92a 0xd936 nombre_graf2 "CAS:GRAF2":
+F 0xd92a 12
+D 0xd936 0xd944 nombre_assem "CAS:ASSEM": y dos ceros
+F 0xd936 14

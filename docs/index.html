@@ -1,0 +1,99 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rocky - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+td audio{min-width:270px}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Rocky">
+  <p class="claim">First-person boxing against four opponents. Here it is whole and commented, with every punch, the ten bouts played and when to strike. And its secrets: <b>becoming world champion breaks the game</b>, the sixth bout is the easiest because of a slip and <b>one punch lands more than twice as often as the other</b>.</p>
+  <p class="ficha">Dinamic - <b>1985</b> - created by <b>Armid Soft</b>, conversion by <b>MJB</b> - <b>49,574-byte</b> tape - <b>MSX</b>, 64 KB - Dump <b>dc9d653b...</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots from another emulator here.</b> Every picture comes from <b>the tape's own data</b> or from <b>running it</b> on a Z80 written in Python, and the bouts are played with the keys.</p>
+<nav><a href="THE-GAME.html">The game</a><a href="THE-OPPONENTS.html">The opponents</a><a href="THE-PICTURES.html">The pictures</a><a href="THE-SOUND.html">The sound</a><a href="THE-TEXTS.html">The texts</a><span style="opacity:.35">|</span><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The tape in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>100%</b><span>of the binary explained</span></div><div class="cifra"><b>248</b><span>routines and labels</span></div><div class="cifra"><b>52.1%</b><span>of the listing commented</span></div><div class="cifra"><b>3,838</b><span>bytes of code</span></div><div class="cifra"><b>44,899</b><span>bytes of data</span></div><div class="cifra"><b>0</b><span>bytes unidentified</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-GAME.html">The game</a>: the controls, the punches, the guard and the knockdowns.</li><li><a href="THE-OPPONENTS.html">The opponents</a>: the four of them and the ten bouts, played.</li><li><a href="THE-PICTURES.html">The pictures</a>: the 21 drawings of the boxers, the crowd, the screens and the letters.</li><li><a href="THE-SOUND.html">The sound</a>: the punches, the bell and the crowd, in MP3.</li><li><a href="THE-TEXTS.html">The texts</a>: everything it writes, translated, and who signs it.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a>: the champion who breaks the game, the easy sixth bout and the better key.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: the tape, the memory, the routines and the traces of the Spectrum.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Dinamic, and the tape image is not distributed.</p></footer>

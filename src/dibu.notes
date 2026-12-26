@@ -1,0 +1,77 @@
+# Rocky (Dinamic, 1985) - notas de DIBU
+
+B 0x8800 ===== LA PANTALLA DE CARGA =====
+B 0x8800 
+B 0x8800 El dibujo es una pantalla de Spectrum tal cual: 6.144 bytes en el orden de lineas del Spectrum y 768 colores. Se copia a
+B 0x8800 0x4000, donde la tendria un Spectrum, y se lleva a la VRAM desde ahi con las direcciones del Spectrum.
+L 0x8800 pantalla_de_carga
+C 0x8800 sin BIOS mientras tanto
+C 0x8801 RAM en las paginas 0 y 1
+C 0x8806 el dibujo, 256 bytes mas alla
+C 0x8809 la pantalla del Spectrum
+C 0x880c 6.912 bytes
+C 0x880f la RAM de la pagina 1 hace de pantalla
+C 0x8811 de 0x4000
+C 0x8814 a donde iria en el Spectrum
+C 0x8817 los pixeles
+C 0x881a sin colores todavia
+C 0x881d de 0x5800
+C 0x8823 los colores
+C 0x8826 y ahora los colores
+C 0x8829 vuelve la BIOS
+C 0x882b paginas 0 y 1, a la ranura 0
+L 0x8831 vuelca_spectrum BC bytes de HL a la pantalla del Spectrum desde DE, llevados a la VRAM
+C 0x8832 fuera de la pantalla: nada
+C 0x8835 0x5B00: detras de los colores
+C 0x8838 de 0x5800 en adelante, colores
+C 0x883a los colores van aparte
+C 0x883e el tercio
+C 0x8841 fila y columna
+C 0x8842 por 8: una casilla del MSX son 8 bytes seguidos
+C 0x8846 lo que rebosa, al byte alto
+C 0x884b el bajo, sin linea
+C 0x884d 0x4000 del Spectrum = 0x0000 de la VRAM con el bit de escritura puesto
+C 0x884f el byte alto
+L 0x8852 vuelca_casilla
+C 0x8853 ocho lineas
+L 0x8855 vuelca_linea_de_casilla
+C 0x8856 al VDP, que avanza solo
+C 0x8858 en el Spectrum, la linea de debajo esta 256 bytes mas alla
+C 0x885c se acabo
+C 0x8862 la casilla de al lado
+C 0x8863 fin de un tercio?
+C 0x8866 al tercio siguiente
+C 0x8869 hasta los colores
+L 0x886d vuelca_fin
+L 0x886f vuelca_atributos Los colores
+C 0x8871 el desplazamiento dentro de los colores
+C 0x8874 por 8
+C 0x8878 el byte bajo
+C 0x887b la tabla de colores del MSX, 0x2000, con el bit de escritura
+C 0x887d el alto
+C 0x887f HL, otra vez el origen
+L 0x8880 vuelca_un_atributo
+C 0x8881 los otros registros, para las tablas
+C 0x8883 la tinta
+C 0x8888 en los 4 bits altos
+C 0x888c la tinta, ya en su sitio
+C 0x888e el papel
+C 0x8891 sin brillo ni parpadeo
+C 0x8896 en los bajos
+C 0x889b tinta y papel juntos
+C 0x889c ocho lineas iguales
+L 0x889e vuelca_atributo_linea
+C 0x889e el mismo color para las ocho lineas
+C 0x88a0 tiempo para el VDP
+C 0x88a5 el siguiente color
+D 0x88ac 0x88b4 tintas_del_spectrum Los ocho colores del Spectrum como tinta: 1, 4, 6, 13, 2, 7, 10, 15
+F 0x88ac 8
+D 0x88b4 0x88bc papeles_del_spectrum Los mismos como papel
+F 0x88b4 8
+D 0x88bc 0x8900 restos Restos de otro programa: codigo Z80 cortado por los dos lados, con variables en 0x8036-0x8088, donde Rocky tiene graficos. No lo llama nadie
+F 0x88bc 16
+D 0x8900 0xa100 pixeles_de_carga Los pixeles de la pantalla de carga, en el orden del Spectrum: tercio, linea dentro de la casilla, fila
+F 0x8900 32
+D 0xa100 0xa400 colores_de_carga Sus colores: tinta, papel y brillo de cada casilla
+F 0xa100 32
+D 0xa400 0xa402 cola Dos bytes que no se copian

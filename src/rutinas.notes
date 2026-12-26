@@ -1,0 +1,210 @@
+# Rocky (Dinamic, 1985) - notas de las rutinas de 0x0100
+
+B 0x0100 ===== LOS TEXTOS =====
+B 0x0100
+B 0x0100 Vienen al final de ASSEM (0xA1E6) y 0xA1DA las copia aqui, a la RAM de la pagina 0.
+B 0x0100 Los codigos de control de los textos son los del Spectrum: 0x16 AT (fila y columna), 0x10 INK, 0x11 PAPER y 0x12, que en
+B 0x0100 el Spectrum es FLASH y aqui es el video inverso.
+B 0x01be ===== LA VRAM =====
+B 0x01ea ===== EL PITIDO DEL SPECTRUM =====
+B 0x0225 ===== LA ESPERA =====
+B 0x0230 ===== LOS COLORES DEL SPECTRUM =====
+B 0x0273 ===== EL JOYSTICK =====
+B 0x02cc ===== EL SONIDO DEL PSG =====
+
+L 0x0100 escribe Escribe el texto de HL hasta el 0xFF
+C 0x0101 fin del texto
+C 0x0103 vuelve
+C 0x0105 por debajo de 0x20, un codigo de control
+C 0x0107 los que se tratan vuelven con acarreo y HL en su ultimo byte
+C 0x010c una letra
+L 0x010f escribe_siguiente
+C 0x0110 siguiente byte
+L 0x0112 escribe_fin
+C 0x0112 quita el video inverso
+C 0x0113 el nop de 0x0147
+L 0x0117 codigo_de_control
+C 0x0117 HL, en el argumento
+C 0x0118 AT
+C 0x011c INK
+C 0x0120 PAPER
+C 0x0124 video inverso
+C 0x0129 otro cualquiera se salta
+L 0x012c escribe_letra Una letra de 8 x 8 en la casilla siguiente
+C 0x012f si no es una letra, nada: es como se salta el argumento de 0x12
+C 0x0131 HL = codigo
+C 0x0133 L = codigo
+C 0x0134 codigo x 8
+C 0x0137 la fuente: 0x0600 las altas, 0x9F00 las pequenas
+C 0x013b la direccion de la letra
+C 0x013d la casilla donde toca
+C 0x0140 hace falta para el color
+C 0x0141 apunta la VRAM a la casilla
+C 0x0144 ocho lineas
+L 0x0146 letra_linea
+C 0x0146 una linea de la letra
+L 0x0147 inverso
+C 0x0147 0x01AF lo cambia por un cpl para el video inverso
+C 0x0148 al VDP, que avanza solo
+C 0x0150 de los dibujos a los colores
+C 0x0152 tinta y papel de INK y PAPER
+C 0x0155 y su color
+C 0x0158 HL, la casilla de esta letra
+C 0x0159 una casilla a la derecha
+C 0x015d para la letra siguiente
+L 0x0162 control_at
+C 0x0162 fila: el byte alto
+C 0x0163 al segundo argumento
+C 0x0164 la columna
+C 0x0165 columna x 8: el bajo
+C 0x016b donde ira la letra siguiente
+C 0x016f tratado
+L 0x0171 control_ink
+C 0x0173 la tabla de colores
+C 0x0177 el color, de 0 a 7
+C 0x0178 cambia el desplazamiento de 0x017B
+C 0x017b su equivalente en el MSX
+C 0x017e la tinta va en los 4 bits altos
+C 0x0187 el color que haya
+C 0x018a el papel no se toca
+C 0x018c papel de antes y tinta nueva
+L 0x0194 control_paper
+C 0x0196 la tabla de colores
+C 0x019a el color, de 0 a 7
+C 0x019b cambia el desplazamiento de 0x019E
+C 0x019e su equivalente en el MSX
+C 0x01a2 el color que haya
+C 0x01a5 la tinta no se toca
+C 0x01a7 tinta de antes y papel nuevo
+C 0x01ae HL se queda en el argumento
+L 0x01af control_inverso
+C 0x01b0 0x12 y 0: normal
+C 0x01b3 el codigo de cpl
+C 0x01b5 donde el nop de 0x0147
+L 0x01b8 control_inverso_fin
+
+D 0x01b9 0x01bb fuente_actual La fuente menos 0x100: 0x0600 o 0x9F00
+F 0x01b9 w1
+D 0x01bb 0x01bd casilla Donde ira la letra siguiente, en la VRAM
+F 0x01bb w1
+D 0x01bd 0x01be color_actual Tinta y papel en formato MSX
+
+L 0x01be apunta_vram Prepara el VDP para escribir desde HL
+C 0x01be sin interrupciones entre los dos bytes de la direccion
+C 0x01bf A es dato de quien llama
+C 0x01c1 el byte bajo
+C 0x01c4 solo hay 16 KB
+C 0x01c6 el bit de escritura
+C 0x01c8 el alto
+C 0x01cb ya pueden entrar interrupciones
+L 0x01cd colorea_casilla Las ocho lineas de la casilla HL con el color A
+C 0x01cd apunta la VRAM a la casilla
+C 0x01d1 ocho lineas
+L 0x01d3 colorea_casilla_linea
+C 0x01d3 la misma linea de color
+L 0x01d9 rellena BC bytes de la VRAM desde HL con A
+C 0x01da se guarda dentro de su propio ld a
+C 0x01dd apunta la VRAM
+L 0x01e0 rellena_byte
+C 0x01e0 el valor que ha metido 0x01DA
+C 0x01e7 quedan bytes
+
+L 0x01ea pitido Pitido de un bit: HL el tono y DE las ondas. Calcada del BEEPER de la ROM del Spectrum (0x03B5)
+C 0x01ea sin interrupciones, o el tono baila
+C 0x01eb HL / 4 vueltas del bucle
+C 0x01f0 y el resto, en nops
+C 0x01f3 de 0 a 3
+C 0x01f6 entra en uno de los tres nops, o detras: el ajuste fino
+C 0x01fc el valor del puerto 0xAA
+L 0x01fe pitido_onda
+L 0x01ff pitido_onda_2_nops
+L 0x0200 pitido_onda_1_nop
+L 0x0201 pitido_onda_sin_nops
+C 0x0201 los ajusta para el bucle
+L 0x0203 pitido_espera
+C 0x0204 aqui se va el tiempo
+C 0x0206 63 vueltas por cada unidad de B
+C 0x020c el clic del teclado, en lugar del altavoz del Spectrum
+C 0x020e suena
+C 0x0210 recarga la cuenta larga
+C 0x0212 media onda o entera
+C 0x0214 toca la otra mitad
+C 0x0216 quedan ondas?
+C 0x0218 ninguna: fuera
+C 0x021b recarga la cuenta corta
+C 0x021c una menos
+C 0x021d otra vez al ajuste fino
+L 0x021f pitido_media
+C 0x0220 una vuelta mas en esta mitad
+L 0x0223 pitido_fin
+
+L 0x0225 espera Espera B x 256 + C vueltas; C es lo que traiga quien llama
+L 0x0226 espera_vuelta
+C 0x0226 un ret, para gastar tiempo
+C 0x0229 una vuelta menos
+C 0x022c quedan vueltas
+L 0x022f nada Un ret
+
+L 0x0230 vuelca_colores BC colores del Spectrum, de HL a las casillas desde DE
+C 0x0230 DE = de donde sale, HL = VRAM
+L 0x0231 vuelca_colores_uno
+C 0x0231 un atributo
+C 0x0232 al formato del MSX
+C 0x0235 ocho lineas iguales
+C 0x0239 la casilla de al lado
+C 0x023e siguiente atributo
+C 0x0242 quedan casillas
+L 0x0246 color_spectrum_a_msx Un atributo del Spectrum en A, a un color del MSX
+C 0x024a la tinta: bits 0 a 2
+C 0x024c la tabla de equivalencias
+C 0x0250 cambia el desplazamiento de 0x0253
+C 0x0253 la tinta en el MSX
+C 0x0256 a los 4 bits altos
+C 0x0258 por 16 en total
+C 0x0260 el papel: bits 3 a 5
+C 0x0266 el brillo y el parpadeo se pierden
+C 0x0268 cambia el desplazamiento de 0x026B
+C 0x026b el papel en el MSX
+C 0x026e tinta arriba, papel abajo
+
+L 0x0273 lee_joysticks El joystick del puerto 1 y, si esta quieto, el del 2, en el orden de bits del Kempston del Spectrum
+C 0x0276 registro 15 del PSG
+C 0x027c el puerto 1
+C 0x027e las otras cuatro lineas, a uno
+C 0x0282 registro 14: las lineas del joystick
+C 0x0286 0, apretado
+C 0x0288 un 1, apretado
+C 0x0289 cuatro direcciones y el boton
+C 0x028b algo pulsado: vale
+C 0x028f otra vez el registro 15
+C 0x0293 lo mismo con el puerto 2
+C 0x0295 el puerto 2
+C 0x0299 y otra vez el 14
+L 0x02a2 joystick_leido
+C 0x02a2 aparta el boton
+C 0x02a3 las direcciones
+C 0x02a8 las del MSX (arriba, abajo, izquierda, derecha) al reves: derecha en el bit 0, arriba en el 3
+C 0x02ab la fila de la tabla
+C 0x02ad el boton, en el 4, como en el Kempston. El juego no lo mira
+C 0x02af direcciones y boton en un byte
+D 0x02b4 0x02c4 direcciones_del_reves Los cuatro bits del joystick, en orden inverso
+F 0x02b4 16
+D 0x02c4 0x02cc colores_del_spectrum Los ocho colores del Spectrum en la paleta del MSX: negro 1, azul 4, rojo 6, magenta 13, verde 12, cian 5, amarillo 10, blanco 15
+F 0x02c4 8
+
+L 0x02cc psg Escribe en el PSG la lista de HL: cuantas parejas y luego (registro, valor)
+L 0x02cd psg_uno
+C 0x02ce primero el registro
+C 0x02cf el registro
+C 0x02d2 y luego el valor
+C 0x02d3 su valor
+L 0x02d8 murmullo El publico durante el combate
+C 0x02d8 cinco registros
+L 0x02df rugido El publico cuando cae alguien
+C 0x02df seis registros
+D 0x02e6 0x02f1 sonido_murmullo Ruido por el canal A, volumen 8 y sin final
+F 0x02e6 1,2
+D 0x02f1 0x02fe sonido_rugido Ruido por el canal A con una envolvente que sube y se queda arriba
+F 0x02f1 1,2
+D 0x02fe 0x0300 cola Los dos ultimos bytes de ASSEM. La copia no los baja
+F 0x02fe 2

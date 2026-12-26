@@ -1,0 +1,63 @@
+# Rocky (Dinamic, 1985) - notas de CONF
+
+B 0x9000 ===== BUSCAR LA RAM DE LAS PAGINAS 0 Y 1 =====
+B 0x9000 
+B 0x9000 Prueba cada ranura (y cada subranura) dando la vuelta a un byte de 0x0000 y luego a uno de 0x4000: si cambia, es RAM.
+B 0x9000 Deja en 0xD896 las ranuras con RAM, en 0xD897 las subranuras y en 0xD898 las que habia.
+L 0x9000 busca_ram
+C 0x9000 va a quitar la BIOS de en medio
+C 0x9001 las ranuras de ahora
+C 0x9004 en A' hasta el final
+C 0x9006 la de la pagina 2
+C 0x9008 guardada en B
+C 0x900b paginas 0 y 1, a la ranura 0
+C 0x900d el primer inc la deja como estaba
+C 0x900e la primera direccion de la pagina 0
+L 0x9011 pagina0_ranura Prueba una ranura en la pagina 0
+C 0x9011 la siguiente
+C 0x9012 se pone en la pagina 0
+C 0x9014 la que se prueba
+C 0x9015 da la vuelta a un byte
+C 0x9018 ha cambiado?
+C 0x901a es RAM
+C 0x901c si no, por subranuras: de la 0
+L 0x901e pagina0_subranura
+C 0x901e la misma ranura, en la pagina 3
+C 0x9021 para llegar a su registro de subranuras
+C 0x9023 con la pagina 2 intacta
+C 0x9026 0xFFFF se lee invertido
+C 0x902a paginas 2 y 3 como estaban
+C 0x902c y en la 0, la subranura que toca
+C 0x9030 vuelve a la ranura que se prueba
+C 0x9033 da la vuelta a un byte
+C 0x9038 es RAM
+C 0x903a la subranura siguiente
+C 0x903e quedan
+C 0x9041 a otra ranura
+L 0x9043 pagina0_lista
+C 0x9043 lo suma otra vez el bucle
+C 0x9045 la primera de la pagina 1
+L 0x9048 pagina1_ranura Lo mismo para la pagina 1
+C 0x9048 la ranura siguiente
+C 0x904d da la vuelta a un byte
+C 0x9052 es RAM
+C 0x9054 por subranuras
+L 0x9056 pagina1_subranura
+C 0x9057 de los bits 2 y 3 a los 6 y 7
+C 0x905b la misma ranura, en la pagina 3
+C 0x9060 invertido
+C 0x9064 las paginas 0, 2 y 3 como estaban
+C 0x9066 y en la 1, la subranura que toca
+C 0x906a vuelve a la ranura que se prueba
+C 0x906d da la vuelta a un byte
+C 0x9072 es RAM
+C 0x9075 la subranura siguiente, en los bits 2 y 3
+C 0x907a quedan
+C 0x907d a otra ranura
+L 0x907f ram_encontrada
+C 0x907f A = las ranuras del principio; A', las nuevas
+C 0x9080 vuelve la BIOS
+C 0x9082 para abre_rom
+C 0x9085 las subranuras que han quedado
+C 0x9089 para abre_ram
+C 0x908d las ranuras con RAM, para abre_ram

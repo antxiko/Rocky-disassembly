@@ -1,0 +1,68 @@
+# Rocky (Dinamic, 1985) - notas de los graficos de GRAF1
+B 0x0300 ===== LOS GRAFICOS: ROTULOS, COLORES, PUBLICO, RIVALES =====
+B 0x0300 
+B 0x0300 Los dibujos van linea a linea. 0x00 es la tinta apagada; el color lo ponen aparte las rutinas de color.
+D 0x0300 0x0700 rotulo_armid_soft CREADO POR ARMID SOFT, con las firmas AMH y DMG: 256 x 32 pixeles. Lo pinta 0x964F
+F 0x0300 32
+D 0x0700 0x0a01 letras_altas La fuente del titulo y los mensajes, del espacio en adelante, 8 bytes por letra: mayusculas y simbolos son la mitad de arriba y minusculas, la de abajo
+F 0x0700 8
+D 0x0a01 0x0a81 colores_rotulo_grande Los colores del ROCKY grande, 16 x 8, en formato Spectrum
+F 0x0a01 16
+D 0x0a81 0x0ad1 colores_rotulo_mediano Los del mediano, 11 x 6, y ceros hasta el siguiente
+F 0x0a81 11
+D 0x0ad1 0x0ae9 colores_rotulo_pequeno Los del pequeno, 6 x 4
+F 0x0ad1 6
+D 0x0ae9 0x0b01 hueco_1 Ceros
+F 0x0ae9 24
+D 0x0b01 0x0f01 rotulo_grande ROCKY con el guante, 128 x 64 pixeles
+F 0x0b01 16
+D 0x0f01 0x1111 rotulo_mediano El mismo, 88 x 48
+F 0x0f01 11
+D 0x1111 0x11d1 rotulo_pequeno El mismo, 48 x 32
+F 0x1111 6
+D 0x11d1 0x1201 hueco_2 Ceros
+F 0x11d1 16
+D 0x1201 0x1301 colores_combate_medio Los colores de las filas 8 a 15 durante el combate, 32 por fila, en formato Spectrum
+F 0x1201 32
+D 0x1301 0x1321 colores_combate_abajo La fila de colores que se repite de la 16 a la 23
+F 0x1301 32
+D 0x1321 0x1401 sin_leer_colores Mas colores de la misma pantalla (filas 17 a 23) que nadie lee: 0x918F usa ocho veces los 32 de 0x1301
+F 0x1321 32
+D 0x1401 0x17c1 publico_0 El poste y el publico, lado izquierdo: 80 x 96 pixeles
+F 0x1401 10
+D 0x17c1 0x1801 hueco_publico_0 Relleno hasta 0x400
+F 0x17c1 16
+D 0x1801 0x1bc1 publico_1 El poste y el publico, lado izquierdo, con el publico movido: 80 x 96 pixeles
+F 0x1801 10
+D 0x1bc1 0x1c01 hueco_publico_1 Relleno hasta 0x400
+F 0x1bc1 16
+D 0x1c01 0x1fc1 publico_2 El poste y el publico, lado derecho: 80 x 96 pixeles
+F 0x1c01 10
+D 0x1fc1 0x2001 hueco_publico_2 Relleno hasta 0x400
+F 0x1fc1 16
+D 0x2001 0x23c1 publico_3 El poste y el publico, lado derecho, con el publico movido: 80 x 96 pixeles
+F 0x2001 10
+D 0x23c1 0x2401 hueco_publico_3 Relleno hasta 0x400
+F 0x23c1 16
+D 0x2401 0x2681 retrato_0 CIMBEL-LIN, peso mosca, 48 kg: 80 x 64 pixeles
+F 0x2401 10
+D 0x2681 0x2901 retrato_1 TED MATARE, peso pluma, 57 kg: 80 x 64 pixeles
+F 0x2681 10
+D 0x2901 0x2b81 retrato_2 JANSEN SINO, peso medio, 75 kg: 80 x 64 pixeles
+F 0x2901 10
+D 0x2b81 0x2e01 retrato_3 FIGHTER BULL, peso pesado, 91 kg: 80 x 64 pixeles
+F 0x2b81 10
+D 0x2e01 0x2f01 hueco_3 Relleno
+F 0x2e01 16
+D 0x2f01 0x3381 centro_00 Los dos en guardia. 96 x 96 pixeles
+F 0x2f01 12
+D 0x3381 0x3801 centro_01 La campana. 96 x 96 pixeles
+F 0x3381 12
+D 0x3801 0x3c81 centro_02 La campana vibrando. 96 x 96 pixeles
+F 0x3801 12
+D 0x3c81 0x4101 centro_03 Golpe del rival que entra. 96 x 96 pixeles
+F 0x3c81 12
+D 0x4101 0x4581 centro_04 Golpe del rival con el otro brazo, que entra. 96 x 96 pixeles
+F 0x4101 12
+D 0x4581 0x497f centro_05_a Golpe del jugador que entra (tecla 0). 96 x 96 pixeles; acaba en GRAF2
+F 0x4581 12

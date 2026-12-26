@@ -1,0 +1,1063 @@
+# Rocky (Dinamic, 1985) - notas del juego (ASSEM)
+
+B 0x9001 ===== PINTAR EL COMBATE =====
+B 0x9001
+B 0x9001 El codigo va de 0x9001 a 0xA1E5 y los graficos quedan debajo, de 0x0300 a 0x9000 (GRAF1 y GRAF2).
+B 0x9001 Pantalla: modo grafico 2, dibujos en 0x0000, colores en 0x2000, casillas en 0x1800 (numeradas de 0 a 255 en cada tercio).
+B 0x9001 Los dibujos van linea a linea, como un mapa de bits: 10 o 12 bytes por linea, sin partir en casillas.
+B 0x9173 ===== EL COMBATE =====
+B 0x9173
+B 0x9173 IX apunta a la ficha del combate (0x9CE4): mando, energias, rival, listones de ataque y defensa e iniciales.
+B 0x9308 ===== EL MANDO DURANTE EL COMBATE =====
+B 0x9351 ===== LOS GOLPES Y LAS BARRAS DE ENERGIA =====
+B 0x94dd ===== QUE HACE CADA UNO =====
+B 0x964f ===== LOS CREDITOS =====
+B 0x9719 ===== EL FINAL Y LAS MELODIAS =====
+B 0x983a ===== EL ARRANQUE, EL MENU Y EL ORDEN DE LOS COMBATES =====
+B 0x996c Fallo: aqui se vuelve tras ser campeon con IX = 0x9720, que lo deja asi 0x9722, y no con IX = 0x9CE4. ficha_del_rival escribe
+B 0x996c entonces en 0x9723, 0x9726 y 0x9727: el rival no cambia (sigue FIGHTER BULL) y se estropea final_del_campeon. La segunda vez
+B 0x996c que se es campeon, el ld ix de 0x9722 ya no existe, y el contador del final es el mando (ix+0): el teclado pasa a joystick.
+B 0x9add ===== UN COMBATE, A TRES CAIDAS =====
+B 0x9c19 ===== LAS INICIALES =====
+B 0x9df2 ===== EL ROTULO QUE CRECE =====
+B 0x9ea4 ===== EL TECLADO =====
+B 0xa1da ===== LA COPIA DE LAS RUTINAS =====
+
+L 0x9001 pinta_publico_izq La esquina izquierda del ring y el publico, 10 casillas x 12 (dibujo 0 o 1)
+C 0x9001 el numero de dibujo llega en 0x9172
+C 0x9004 de donde se copia
+C 0x9007 DE = de donde sale
+C 0x9008 arriba a la izquierda
+C 0x900b 8 filas en el primer tercio
+L 0x900d publico_izq_tercio1
+C 0x900f ocho lineas de la fila
+C 0x9012 el principio de esta fila
+C 0x9013 la fila siguiente esta 256 bytes despues
+C 0x9018 siguiente fila
+C 0x901a y 4 filas en el segundo tercio
+C 0x901c fila 8, columna 0
+L 0x901f publico_izq_tercio2
+C 0x9021 las mismas ocho lineas
+C 0x9025 otra fila mas abajo
+
+L 0x902d fila_de_10 Una fila de casillas: 8 lineas de 10 bytes
+C 0x902e ocho lineas por casilla
+L 0x9030 fila_de_10_linea
+C 0x9036 una linea de pixeles mas abajo
+C 0x903a HL vuelve a la primera linea
+
+L 0x903c linea_de_10 Una linea de 10 bytes: DE = dibujo, HL = VRAM
+C 0x903d diez casillas de ancho
+C 0x9040 y a la VRAM
+C 0x9043 deja DE en el byte siguiente del dibujo
+
+L 0x9045 dir_publico HL = 0x1401 + A x 0x400, el dibujo A del publico
+C 0x9048 diez veces por dos: x 1024
+L 0x904a dir_publico_por_2
+C 0x904d el primer dibujo del publico
+
+L 0x9052 vuelca_linea BC bytes de HL a la VRAM desde DE, saltando de casilla en casilla (+8)
+L 0x9053 vuelca_byte
+C 0x9053 apunta la VRAM para cada byte
+C 0x9056 un byte del dibujo
+C 0x905a la casilla de al lado, misma linea
+C 0x905d HL, en la casilla de al lado
+C 0x905f sigue por el dibujo
+C 0x9063 faltan bytes en la linea
+C 0x9065 HL = dibujo y DE = VRAM, como a la entrada
+
+L 0x9067 pinta_publico_der La esquina derecha y su publico (dibujo 2 o 3)
+C 0x9067 2 o 3
+C 0x906a la misma tabla de dibujos que la izquierda
+C 0x906d DE = de donde sale
+C 0x906e columna 22 de la fila 0
+C 0x9071 ocho filas y luego cuatro, como en la izquierda
+L 0x9073 publico_der_tercio1
+C 0x9075 ocho lineas de la fila
+C 0x9079 256 bytes por fila de casillas
+C 0x9082 columna 22 de la fila 8
+L 0x9085 publico_der_tercio2
+C 0x9087 las mismas ocho lineas
+C 0x908b otra fila mas abajo
+
+L 0x9093 pinta_retrato_jugador El retrato de Rocky, abajo a la derecha: 10 x 8 casillas
+C 0x9094 el dibujo acaba en 0x9000, un byte mas alla de lo que baja GRAF2: ese byte es el que dejo alli su propio BLOAD, el mismo que acaba en 0x5300
+C 0x9097 fila 16, columna 22
+C 0x909a ocho filas
+C 0x909c de diez bytes por linea
+L 0x909e retrato_jugador_fila
+C 0x909f ocho lineas por fila
+L 0x90a1 retrato_jugador_linea
+C 0x90a2 BC = 10
+C 0x90a4 una linea; HL se queda en el byte siguiente del dibujo
+C 0x90a8 vuelve al principio de la linea (-80)
+C 0x90ac DE, otra vez la VRAM
+C 0x90ad y baja un pixel
+C 0x90af siguiente linea
+C 0x90b2 deshace el ultimo pixel
+C 0x90b4 249 mas: la primera linea de la fila siguiente
+C 0x90ba siguiente fila
+
+L 0x90bd pinta_retrato_rival El retrato del rival (0x9172 = 0 a 3), abajo a la izquierda
+C 0x90be que rival toca
+C 0x90c4 DE = de donde sale
+C 0x90c5 0x10B0 en la cinta, pero 0x91A7 pone a cero el byte bajo: 0x1000, columna 0
+C 0x90c8 ocho filas
+L 0x90ca retrato_rival_fila
+C 0x90d0 otra fila mas abajo
+
+L 0x90d8 fila_de_retrato Ocho lineas de 10 bytes: lo mismo que 0x902D
+C 0x90d9 ocho lineas por casilla
+L 0x90db fila_de_retrato_linea
+C 0x90e1 una linea de pixeles mas abajo
+
+L 0x90e7 linea_de_retrato Lo mismo que 0x903C
+C 0x90e8 diez casillas de ancho
+
+L 0x90f0 dir_retrato HL = 0x2401 + A x 0x280, el retrato del rival A
+C 0x90f3 A x 512
+L 0x90f5 dir_retrato_por_2
+C 0x90f8 aparta A x 512
+C 0x90fc y A x 128
+C 0x9103 en total, A x 640: 80 x 64 pixeles
+C 0x9104 el primer retrato
+C 0x9107 la direccion del retrato pedido
+
+L 0x9109 pinta_centro El centro de la pantalla, 12 x 12 casillas: los boxeadores, la campana o el rotulo (dibujo 0 a 20)
+C 0x910a el numero de dibujo llega en 0x9172
+C 0x9110 DE = de donde sale
+C 0x9111 fila 0, columna 10
+C 0x9114 ocho filas del primer tercio
+L 0x9116 centro_tercio1
+C 0x9118 ocho lineas de 12 bytes
+C 0x911c otra fila mas abajo
+C 0x9123 cuatro del segundo
+C 0x9125 fila 8, columna 10
+L 0x9128 centro_tercio2
+C 0x912a las mismas ocho lineas
+C 0x912e otra fila mas abajo
+
+L 0x9136 fila_de_12 Una fila de casillas: 8 lineas de 12 bytes
+C 0x9137 ocho lineas por casilla
+L 0x9139 fila_de_12_linea
+C 0x913f una linea de pixeles mas abajo
+
+L 0x9145 linea_de_12 Una linea de 12 bytes: DE = dibujo, HL = VRAM
+C 0x9146 doce casillas de ancho
+
+L 0x914e dir_centro HL = 0x2F01 + A x 0x480, el dibujo A del centro
+C 0x9151 A x 1024
+L 0x9153 dir_centro_por_2
+C 0x9156 aparta A x 1024
+C 0x915a y A x 128
+L 0x915c dir_centro_por_2_bis
+C 0x915f en total, A x 1152: 96 x 96 pixeles
+C 0x9160 el dibujo 0
+C 0x9163 la direccion del dibujo pedido
+
+D 0x9165 0x9172 resto_de_dir_centro Restos: el final de una copia de dir_centro, corrida 13 bytes. Ningun salto del programa cae aqui
+F 0x9165 13
+D 0x9172 0x9173 dibujo El numero de dibujo que piden pinta_centro, pinta_publico y los retratos
+
+L 0x9173 combate Un asalto: hasta que uno de los dos se queda sin energia. Vuelve con C = 1 si cae el jugador y 2 si cae el rival
+C 0x9173 los colores del primer tercio
+C 0x9176 8 filas x 256 bytes
+C 0x9179 negro sobre blanco
+C 0x917e los del segundo tercio, casilla a casilla
+C 0x9181 en formato Spectrum: un byte por casilla
+C 0x9184 8 filas de 32 casillas
+C 0x918a y los del tercero
+C 0x918d ocho filas iguales
+L 0x918f combate_colorea_fila
+C 0x9190 la misma fila de 32 colores cada vez
+C 0x9193 una fila de casillas
+C 0x919d 0x962F = 0: todavia no ha caido nadie
+C 0x91a0 el rival: 0 a 3
+C 0x91a7 el retrato del rival, en la columna 0 (cambia el ld hl de 0x90C5)
+C 0x91aa y se pinta
+C 0x91ad (ix+4) vale 1 siempre, pero pinta_retrato_jugador no lo mira: solo hay un Rocky
+C 0x91b3 el unico retrato de Rocky, a la derecha
+C 0x91b6 la energia del jugador
+C 0x91bc dibuja la barra
+C 0x91bf la energia del rival
+C 0x91c5 la suya
+C 0x91c8 el liston de ataque: cuanto mas bajo, mas ataca
+C 0x91cb al sitio donde lo mira accion_rival
+C 0x91ce el liston de defensa
+C 0x91d4 los pasos que avisa antes de pegar
+C 0x91d7 donde lo mira prepara_golpe_3
+C 0x91da las tres iniciales, al hueco del texto
+C 0x91dd la primera letra
+C 0x91e2 la segunda
+C 0x91e7 la tercera
+C 0x91eb teclado o joystick
+C 0x91f1 0: el joystick
+C 0x91f4 la rutina que llamara lee_mando
+L 0x91f9 combate_teclado
+C 0x91f9 1: las teclas
+C 0x91fc la rutina que llamara lee_mando
+L 0x91ff combate_mando_puesto
+C 0x91ff las iniciales sobre el retrato de Rocky
+C 0x9205 monta en 0x0080 una lista para el PSG: 13 registros a cero, el silencio
+C 0x9208 cuantas parejas
+C 0x920b registros 0 a 12
+L 0x920e combate_lista_silencio
+C 0x920f primero el numero de registro y luego su valor, 0
+C 0x9216 el murmullo del publico, que sigue durante todo el combate
+
+L 0x9219 vuelta Cada tres pasos se recupera un punto de energia
+C 0x921d hasta 110
+C 0x921f lleno: no sube mas
+C 0x9225 repinta la barra del jugador
+L 0x9228 vuelta_rival
+C 0x922c el rival, igual
+C 0x922e lleno: no sube mas
+C 0x9234 repinta su barra
+L 0x9237 vuelta_pasos
+C 0x9237 tres pasos por vuelta
+L 0x9239 paso Un paso del combate: se mueve el publico, se lee el mando, decide el rival y se resuelve
+C 0x923d uno de los dos dibujos de cada lado, al azar
+C 0x9242 la esquina izquierda, redibujada
+C 0x924a los de la derecha son el 2 y el 3
+C 0x924f y la derecha
+C 0x9253 0x9634 no lo lee nadie
+C 0x9256 sin nada pulsado
+C 0x9259 aqui se espera a que se suelte y se pulse un golpe
+C 0x925c y se mira la guardia
+C 0x925f E = lo que hace el jugador
+C 0x9263 aparta lo del jugador
+C 0x9264 D = lo que hace el rival
+C 0x9268 D = lo del rival
+C 0x9269 A = el dibujo de lo que ha pasado
+C 0x926c hace falta para restar la energia
+C 0x926d 0x9639 no lo lee nadie
+C 0x9270 se ve y se oye
+C 0x9273 un respiro con el golpe en pantalla
+C 0x9278 vuelve la guardia, o el amago del rival
+C 0x927c se resta la energia
+C 0x9280 ha caido alguien?
+C 0x9284 si: se acabo el asalto
+C 0x9286 siguiente paso
+C 0x9288 y a recuperar un punto
+L 0x928b acaba_asalto
+C 0x928b 1: el jugador; 2: el rival
+C 0x928f 0x962F era 1
+C 0x9291 deja la barra del rival a 1
+C 0x9294 el rival se hunde detras de Rocky
+C 0x9296 el dibujo 19
+C 0x929c cada espera de estas son unas B x 256 vueltas de 0x0226
+C 0x92a1 y desaparece: Rocky levanta el brazo
+C 0x92a3 el dibujo 20
+C 0x92ae el publico ruge
+C 0x92b1 tres esperas largas
+C 0x92bc silencio: la lista de 0x0080
+C 0x92c2 C = 2: ha caido el rival
+L 0x92c6 cae_jugador
+C 0x92c6 deja la barra del jugador a 1
+C 0x92c9 Rocky se va hundiendo delante del rival: dibujos 16, 17 y 18
+C 0x92cb el dibujo 16: la cabeza, por el pecho del rival
+C 0x92d6 el 17: por la cintura
+C 0x92e3 el 18: Rocky ya no se ve y el rival levanta el brazo
+C 0x92f0 el publico ruge
+C 0x92f3 tres esperas largas
+C 0x92fe silencio
+C 0x9304 C = 1: ha caido el jugador
+
+L 0x9308 lee_guardia Suma a lo pulsado la direccion que se este apretando en este momento
+C 0x9309 una lectura mas, despues de la espera
+C 0x930c solo derecha, izquierda y abajo: el golpe ya se ha leido
+C 0x930f se junta con el golpe
+C 0x9313 lo mirara accion_jugador
+
+L 0x9318 espera_golpe Espera a que se suelte el golpe anterior y a que llegue otro. Con el mando quieto se acaba sola: eso marca el paso del juego
+C 0x9319 bit 0 a 1: el golpe del paso anterior sigue contando
+C 0x931c sigue apretado?
+C 0x931e 16 x 256 lecturas como mucho
+L 0x9320 espera_soltar_256
+L 0x9322 espera_soltar
+C 0x9323 nada que soltar
+C 0x9328 el bit 3 es el golpe
+C 0x932b otra lectura
+C 0x932d sin soltarlo se pierde el paso
+C 0x932e otras 256
+L 0x9332 espera_pulsar
+C 0x9333 ya esta suelto
+C 0x9335 otras 16 x 256 lecturas
+L 0x9337 espera_pulsar_256
+L 0x9339 espera_pulsar_una
+C 0x933d el golpe
+C 0x933f golpe
+C 0x9342 otra lectura
+C 0x9345 otras 256
+C 0x9348 se acabo el tiempo: 0x9636 sigue a 0
+L 0x9349 golpe_leido
+C 0x934a hay que soltarlo antes del siguiente
+C 0x934c el golpe y su direccion
+
+L 0x9351 aplica_golpe A = el dibujo del paso: 3 y 4 restan energia al jugador; 5 y 6, al rival
+C 0x9353 0 a 2: nada
+C 0x9354 los dibujos de golpe que entra son del 3 al 6
+C 0x9356 7 o mas: ha parado la guardia
+C 0x9359 5 o 6: lo recibe el rival
+C 0x935b entre 4 y 11 puntos
+C 0x935d los tres bits bajos de R
+C 0x935f 4 a 11
+L 0x9365 resta_jugador
+C 0x9365 de uno en uno, para que la barra se vea bajar
+C 0x9367 a cero: ha caido
+C 0x936b se redibuja entera en cada punto
+C 0x9370 `ld l,l` no hace nada
+C 0x9371 siguiente punto
+C 0x9373 la energia que queda
+L 0x9377 jugador_a_cero
+C 0x9377 0x962F = 1: pierde el jugador
+C 0x9379 lo mira el bucle del combate
+L 0x937d golpe_al_rival
+C 0x937d al rival solo entre 1 y 8 puntos
+C 0x9381 1 a 8
+L 0x9386 resta_rival
+C 0x938a mas de 110 tambien contaria como caida
+C 0x9390 se redibuja entera en cada punto
+C 0x9395 `ld l,l`, como en 0x9370
+C 0x9396 siguiente punto
+C 0x9398 la energia que queda
+L 0x939c rival_a_cero
+C 0x939c 0x962F = 2: pierde el rival
+C 0x939e lo mira el bucle del combate
+
+L 0x93a2 barra_jugador La barra de energia del jugador: A puntos, de la columna 18 a la derecha en la fila 13
+C 0x93a2 guarda los puntos
+C 0x93a3 ocho puntos por casilla
+C 0x93aa fila 13, columna 18
+C 0x93ad menos de una casilla llena
+C 0x93af tantas casillas llenas
+L 0x93b0 barra_jugador_llena
+C 0x93b0 casilla entera
+C 0x93b2 las ocho lineas a 1
+C 0x93b6 a la derecha
+C 0x93bb siguiente casilla
+L 0x93bd barra_jugador_resto
+C 0x93bd aqui ira la punta
+L 0x93be barra_jugador_borra
+C 0x93be hasta pasar la columna 31
+C 0x93c1 ya esta en la columna 0 de la fila siguiente
+C 0x93c3 borra de ahi al final
+C 0x93ca vacia
+L 0x93cf barra_jugador_punta
+C 0x93d1 los puntos sueltos de la ultima casilla
+C 0x93d3 justo una casilla: no hay punta
+L 0x93d6 barra_jugador_punto
+C 0x93d6 mete pixeles por la izquierda
+C 0x93da la punta
+
+L 0x93de barra_rival La del rival, de la columna 13 a la izquierda
+C 0x93df ocho puntos por casilla
+C 0x93e6 fila 13, columna 13
+C 0x93e9 menos de una casilla llena
+C 0x93eb tantas casillas llenas
+L 0x93ec barra_rival_llena
+C 0x93ec casilla entera
+C 0x93f2 a la izquierda
+L 0x93fa barra_rival_resto
+C 0x93fa aqui ira la punta
+L 0x93fb barra_rival_borra
+C 0x93fb hasta pasar la columna 0
+C 0x93fe se ha salido por la izquierda
+C 0x9400 borra de ahi al final
+C 0x9401 vacia
+L 0x940d barra_rival_punta
+C 0x940f los puntos sueltos
+C 0x9411 justo una casilla: no hay punta
+L 0x9414 barra_rival_punto
+C 0x9414 mete pixeles por la derecha
+C 0x9418 la punta
+
+L 0x941c pinta_casilla Las 8 lineas de la casilla HL, todas con el dibujo A. HL vuelve igual
+C 0x941d ocho lineas
+C 0x941f apunta la VRAM a la casilla
+L 0x9422 pinta_casilla_linea
+C 0x9422 la misma linea ocho veces
+C 0x9428 HL otra vez al principio de la casilla
+
+L 0x9430 muestra_golpe Pinta el dibujo A si no es la guardia (0)
+C 0x9431 0: no ha pasado nada
+
+L 0x9436 muestra_y_suena Pinta el dibujo A y, si es un golpe que entra (3 a 6), lo hace sonar
+C 0x9437 se pinta como dibujo del centro
+C 0x943b el dibujo, antes que el sonido
+C 0x943f los golpes que entran son del 3 al 6
+C 0x9441 del 0 al 2 no suenan
+C 0x9444 los parados tampoco, ni los amagos
+C 0x9445 3 y 4 son golpes al jugador; 5 y 6, al rival
+C 0x9447 le ha tocado al jugador
+C 0x9449 el del rival
+C 0x944d diez tramos
+L 0x9451 golpe_al_jugador
+C 0x9451 el del jugador
+C 0x9455 diez tramos
+L 0x9457 suena_golpe
+C 0x9457 el altavoz de un bit no admite interrupciones
+C 0x9458 bit 7 del puerto 0xAA: el clic del teclado
+L 0x945a golpe_tramo
+C 0x945b 16 repeticiones por tramo
+L 0x945d golpe_onda
+C 0x945e dos semiondas
+L 0x9460 golpe_semionda1
+C 0x9460 el clic
+C 0x9462 sube o baja la membrana
+C 0x9464 lo que dura la primera
+L 0x9467 golpe_espera1
+C 0x9468 aqui se va el tiempo de la semionda
+C 0x946c y dos con la otra duracion
+L 0x946e golpe_semionda2
+C 0x9470 sube o baja la membrana
+C 0x9472 lo que dura la segunda
+L 0x9475 golpe_espera2
+C 0x9476 lo mismo con la segunda
+C 0x947b otra vez el mismo tramo
+C 0x947d el par siguiente
+C 0x9482 siguiente par
+C 0x9484 ya puede haber interrupciones
+
+D 0x9486 0x949a sonido_golpe_jugador Sonido del golpe al jugador: diez pares de duraciones
+F 0x9486 2
+D 0x949a 0x94ae sonido_golpe_rival Sonido del golpe al rival: diez pares, los ocho primeros los del otro leidos al reves
+F 0x949a 2
+D 0x94ae 0x94be sonido_sin_usar Ocho pares mas que nadie lee: cada sonido usa solo diez y ninguna direccion del programa apunta aqui
+F 0x94ae 2
+
+L 0x94be muestra_amago Deja en el centro al rival quieto o, si va a pegar, levantando el puno
+C 0x94bf prepara el golpe 3
+C 0x94c3 no
+C 0x94c5 el puno a la derecha de la imagen
+C 0x94c7 0x0D: sin sonido
+L 0x94cb amago_otro
+C 0x94cc prepara el golpe 4
+C 0x94d0 tampoco
+C 0x94d2 el puno a la izquierda
+C 0x94d4 0x0E: sin sonido
+L 0x94d8 sin_amago
+C 0x94d8 en guardia
+C 0x94d9 el dibujo 0
+
+L 0x94dd accion_jugador De lo pulsado a la accion: 5 y 6 golpes, 11 y 12 guardias, 0 nada
+C 0x94de golpe y direccion juntos
+C 0x94e3 el golpe manda sobre la guardia
+C 0x94e5 derecha
+C 0x94e9 izquierda
+C 0x94ed nada
+L 0x94ef guardia_derecha
+C 0x94ef para el golpe 3
+L 0x94f2 guardia_izquierda
+C 0x94f2 para el golpe 4
+L 0x94f5 golpea
+C 0x94f5 con que brazo
+C 0x94f9 golpe sin derecha: la tecla 0, o arriba e izquierda
+L 0x94fc golpea_derecha
+C 0x94fc golpe con derecha: la tecla 1, o arriba y derecha
+
+L 0x94ff accion_rival Lo que hace el rival en este paso: 3 o 4 si pega, 0 si no. Avisa antes de pegar
+C 0x9500 esta preparando el 3?
+C 0x9504 no
+C 0x9506 un paso menos
+C 0x950d todavia no llega
+C 0x950e llega el golpe
+L 0x9511 rival_otro_brazo
+C 0x9512 esta preparando el 4?
+C 0x9516 tampoco: a pensar
+C 0x951f todavia no llega
+C 0x9520 llega
+L 0x9523 rival_decide
+C 0x9523 un numero al azar
+C 0x9526 contra el liston de ataque (ix+5)
+C 0x9529 0x962E: el liston de ataque
+C 0x952a por debajo no ataca
+C 0x952c el bit 0 elige el brazo
+C 0x952e impar: el golpe 3
+C 0x9530 salta a 0x954A
+L 0x9532 rival_espera
+C 0x9533 0x9635 no lo lee nadie
+L 0x9537 prepara_golpe_3
+C 0x9538 2, o 1 con el cuarto rival
+C 0x953c un paso mas o no, al azar
+C 0x9541 los pasos que faltan
+D 0x9549 0x954a ret_suelto Un ret detras de un jp: no se llega
+L 0x954a prepara_golpe_4
+C 0x954b este siempre tarda lo mismo
+C 0x954e sin el paso extra
+L 0x9553 rival_prepara
+C 0x9554 el dibujo del amago, que nadie lee
+C 0x9557 en este paso todavia no pega
+D 0x9559 0x955f devuelve_1_o_2 Dos trocitos sin uso: ld a,1 / ret y ld a,2 / ret. Ningun salto ni palabra del programa apunta aqui
+F 0x9559 3
+
+L 0x955f azar Un byte al azar: uno de los 256 que hay de 0x9000 a 0x90FF, o sea del propio codigo
+C 0x9560 H vale siempre 0x90
+C 0x9563 el registro de refresco del Z80
+C 0x9566 donde se quedo
+C 0x9567 avanza ese salto dentro de la pagina
+C 0x9569 desde ahi seguira la proxima vez
+C 0x956c el byte que toque
+
+L 0x956e resuelve D = lo del rival, E = lo del jugador; A = el dibujo de lo que pasa
+C 0x956f el rival no pega
+C 0x9571 no pega: a ver que hace el jugador
+C 0x9574 pega y el jugador no hace nada: entra
+C 0x9575 A = el golpe del rival, tal cual
+C 0x9576 golpe 3
+C 0x9578 el 3
+C 0x957a golpe 4
+C 0x957c el 4
+C 0x957e el jugador pega y el rival no
+L 0x957f resuelve_ataque
+C 0x957f el jugador pega con un brazo
+C 0x9581 el 5
+C 0x9583 o con el otro
+C 0x9585 el 6
+C 0x9587 guardia sin ataque: se ve la guardia
+L 0x9588 resuelve_golpe_3
+C 0x9589 solo lo para la guardia de su lado
+C 0x958b la guardia buena: dibujo 9
+C 0x958d entra
+L 0x9590 parado_3
+C 0x9590 no resta energia
+L 0x9593 resuelve_golpe_4
+C 0x9594 solo lo para la otra guardia
+C 0x9596 la guardia buena: dibujo 10
+C 0x9598 entra
+L 0x959b parado_4
+C 0x959b no resta energia
+L 0x959e golpe_izquierdo
+C 0x959f D vale aqui siempre 0: los golpes del rival son 3 y 4
+C 0x95a3 un numero al azar
+C 0x95a6 contra el liston de defensa (ix+6)
+C 0x95a9 0x9637: el liston de defensa
+C 0x95aa por debajo lo para
+C 0x95ad y otro mas, solo con este brazo
+C 0x95b0 si no comparte ningun bit con el liston, tambien lo para
+C 0x95b2 no comparte bits: parado
+C 0x95b4 entra
+L 0x95b7 rival_para_izquierdo
+C 0x95b7 el dibujo de la guardia del rival, por un lado
+L 0x95ba golpe_derecho
+C 0x95bb lo mismo que en 0x959F: nunca pasa
+C 0x95bf un solo numero al azar: este brazo entra mas
+C 0x95c2 el liston de defensa
+C 0x95c5 por debajo lo para
+C 0x95c8 entra
+L 0x95cb rival_para_derecho
+C 0x95cb y por el otro
+
+L 0x95ce lee_mando Teclado o joystick, segun 0x963D. A: bit 0 derecha, 1 izquierda, 2 abajo, 3 arriba, 4 boton
+C 0x95cf la rutina que puso el combate
+C 0x95d2 un call indirecto: la vuelta, a mano en la pila
+C 0x95d6 al teclado o al joystick
+L 0x95d7 lee_mando_fin
+C 0x95d7 devuelve el HL de quien llamo
+
+L 0x95d9 lee_joystick El joystick, con la pausa delante
+C 0x95d9 STOP tambien vale con el joystick
+C 0x95dc los dos puertos
+
+L 0x95e0 pausa STOP para el juego hasta que se pulsa el espacio
+C 0x95e0 fila 7 del teclado
+C 0x95e5 STOP
+C 0x95e7 no esta pulsada: sigue el juego
+L 0x95e8 pausa_espera
+C 0x95e8 fila 8
+C 0x95ed espacio
+C 0x95ef espacio: sigue el juego
+C 0x95f0 si no, a esperar
+
+L 0x95f2 lee_teclas 1 y 0 golpean, Q y O cubren. Solo cuenta la primera que encuentre
+C 0x95f2 primero, la pausa
+C 0x95f5 fila 0
+C 0x95fa la tecla 1
+C 0x95fc arriba y derecha
+C 0x95fe pulsada: no se mira nada mas
+C 0x9601 otra vez la fila 0
+C 0x9604 la tecla 0
+C 0x9606 arriba e izquierda
+C 0x9609 fila 4
+C 0x960b fila 4: K L M N O P Q R
+C 0x960e la Q
+C 0x9610 izquierda
+C 0x9615 otra vez la fila 4
+C 0x9618 la O
+C 0x961a derecha
+C 0x961d nada
+
+L 0x961f lee_fila Lee la fila A del teclado: un 0 es una tecla pulsada
+C 0x9622 respeta el motor, la luz de mayusculas y el clic
+C 0x9624 los cuatro bits de arriba, como estaban
+C 0x9627 elige la fila
+C 0x962a las ocho teclas de la fila
+
+D 0x962e 0x962f liston_ataque El rival ataca si el azar llega a este numero (ix+5)
+D 0x962f 0x9630 caido 0 nadie, 1 el jugador, 2 el rival
+D 0x9630 0x9631 energia_jugador De 1 a 110
+D 0x9631 0x9632 energia_rival De 1 a 110
+D 0x9632 0x9633 pasos_para_golpe_3 Los pasos que faltan para el golpe 3
+D 0x9633 0x9634 pasos_para_golpe_4 Los pasos que faltan para el golpe 4
+D 0x9634 0x9636 sin_lector 0x9634 y 0x9635: se escriben y no las lee nadie
+D 0x9636 0x9637 pulsado Lo que ha pulsado el jugador en este paso
+D 0x9637 0x9638 liston_defensa El rival para el golpe si el azar no llega a este numero (ix+6)
+D 0x9638 0x9639 pasos_de_amago Los pasos que avisa antes de pegar (ix+7)
+D 0x9639 0x963a resultado El dibujo del paso; no lo lee nadie
+D 0x963a 0x963b golpe_sin_soltar Bit 0: el golpe anterior sigue apretado
+D 0x963b 0x963d puntero_azar Donde va leyendo el azar: 0x90xx
+F 0x963b w1
+D 0x963d 0x963f rutina_del_mando 0x95D9 joystick o 0x95F2 teclado
+F 0x963d w1
+D 0x963f 0x964f texto_iniciales Fila 17, columna 23, amarillo sobre negro: dos espacios, las tres iniciales (0x9648) y tres espacios
+F 0x963f 7,8,1
+
+L 0x964f pinta_creditos CREADO POR ARMID SOFT, con las firmas AMH y DMG: las filas 20 a 23
+C 0x964f el dibujo, 32 x 4 casillas
+C 0x9653 fila 20, columna 0
+C 0x9656 cuatro filas
+L 0x9658 creditos_fila
+C 0x965a ocho lineas de lado a lado
+C 0x965e otra fila mas abajo
+C 0x9665 y los colores
+L 0x9667 fila_de_32 Ocho lineas de 32 bytes
+C 0x9668 ocho lineas por casilla
+L 0x966a fila_de_32_linea
+C 0x9671 una linea de pixeles mas abajo
+L 0x9676 linea_de_32 Una linea de lado a lado de la pantalla
+C 0x9677 las 32 casillas de ancho
+L 0x967f colorea_creditos
+C 0x967f los colores de la fila 20
+C 0x9682 en formato Spectrum
+C 0x9685 4 x 32 casillas
+
+D 0x968c 0x970c colores_creditos Los colores del rotulo ARMID SOFT, 32 x 4, en formato Spectrum: tinta en los bits 0-2
+F 0x968c 32
+D 0x970c 0x9719 firma_armidsoftware ARMIDSOFTWARE en ASCII, con un 0 delante. Ninguna rutina la lee
+F 0x970c 13
+
+L 0x9719 final_del_campeon YA ERES EL CAMPEON MUNDIAL: la pantalla cambia de color cada vez mas deprisa y ruge el publico
+C 0x9719 37 cambios de color
+C 0x971b el contador
+C 0x9722 IX se queda aqui, y 0x9A98 vuelve a 0x996C sin reponerlo
+D 0x9720 0x9721 cambios_que_quedan Los cambios de color que faltan
+L 0x9721 final_empieza
+C 0x9726 el primer color
+L 0x9728 final_color
+C 0x9729 el color siguiente
+C 0x972b lo que se ve cada uno
+C 0x9731 solo 8 colores
+C 0x9735 del 2 al 9: el color de fondo del VDP, que se ve en toda la pantalla porque los colores son transparentes
+C 0x9736 el valor
+C 0x9738 bit 7 y registro 7
+C 0x973c cuanto menos falta, menos se espera
+C 0x973f un cambio menos
+C 0x9742 el ultimo
+L 0x9744 final_espera
+C 0x9744 `add hl,hl` solo gasta tiempo
+L 0x9747 final_espera_corta
+C 0x974a E veces la espera corta
+C 0x974c toda la pantalla, transparente
+C 0x974f otra vuelta de color
+L 0x9751 final_texto
+C 0x9751 el fondo, negro
+C 0x9753 el valor, tinta y fondo negros
+C 0x9759 blanco sobre negro, pero colorea_todo lo ignora
+C 0x975b todo transparente
+C 0x975e el rugido
+C 0x9761 YA ERES EL CAMPEON MUNDIAL
+D 0x976a 0x97a9 texto_campeon YA ERES EL CAMPEON MUNDIAL, dos veces: las mayusculas son la mitad de arriba de las letras y las minusculas, la de abajo
+F 0x976a 5,26,5,26,1
+
+L 0x97a9 colorea_todo Rellena los 6 KB de colores. Quiere usar el valor de C, pero el ld bc de 0x97AE lo pisa antes: siempre 0, transparente
+C 0x97ae y deja C a 0
+C 0x97b1 C ya vale 0: el byte bajo de 0x1800
+
+L 0x97b8 espera_y_calla Deja oir el rugido un rato y lo corta
+C 0x97b8 ocho esperas largas
+L 0x97ba espera_larga
+C 0x97bb 0xA0 x 256 vueltas cada una
+C 0x97c3 silencio
+C 0x97c6 los trece registros a cero
+
+D 0x97ca 0x97d4 melodia_sin_uso Codigo sin uso: ld l,0x40 / ld ix,0x97E7 / call 0x97F7 / ret. Ningun salto ni palabra del programa apunta aqui: la melodia de 0x97E7 no suena
+F 0x97ca 10
+
+L 0x97d4 melodia_del_rotulo La que suena tras el rotulo que crece, al ganar una fase o perder
+C 0x97d5 256 vueltas
+C 0x97d7 la tercera de las tres
+D 0x97df 0x97e7 melodia_0 Cuatro parejas (semiondas, duracion). Ninguna rutina la nombra
+F 0x97df 2
+D 0x97e7 0x97ef melodia_1 Cuatro parejas. Solo la nombra el codigo sin uso de 0x97CA
+F 0x97e7 2
+D 0x97ef 0x97f7 melodia_2 Cuatro parejas: la que suena
+F 0x97ef 2
+
+L 0x97f7 toca_melodia L vueltas a cuatro notas de IX: (cuantas semiondas, cuanto dura cada una)
+C 0x97f8 cuantas semiondas tiene la primera nota
+C 0x97fb bit 7 del puerto 0xAA: el clic del teclado
+L 0x97fd nota_1
+C 0x97ff sube o baja la membrana
+C 0x9801 el tono
+L 0x9804 nota_1_espera
+C 0x9807 siguiente semionda
+C 0x9809 la segunda nota
+L 0x980c nota_2
+C 0x9810 su tono
+L 0x9813 nota_2_espera
+C 0x9816 siguiente semionda
+C 0x9818 la tercera
+L 0x981b nota_3
+C 0x981f su tono
+L 0x9822 nota_3_espera
+C 0x9825 siguiente semionda
+C 0x9827 la cuarta
+L 0x982a nota_4
+C 0x982e su tono
+L 0x9831 nota_4_espera
+C 0x9834 siguiente semionda
+C 0x9836 otra vuelta a las cuatro
+
+L 0x983a arranque Aqui salta el cargador (0xD8F1)
+L 0x983c titulo Titulo y menu
+C 0x983c dibujos a cero
+C 0x983f las letras altas: 0x0600 + 8 x codigo
+C 0x9842 las usa todo menos las iniciales del combate
+C 0x9845 el dibujo 15: el logotipo de Dinamic, PRESENTA y ROCKY
+C 0x984a arriba en el centro
+C 0x984e de entrada, teclado
+C 0x9852 la opcion encendida
+L 0x9855 pinta_menu
+C 0x9855 1 TECLADO
+C 0x985b 2 JOYSTICK
+C 0x9861 0 JUGAR y la firma de la adaptacion
+C 0x9867 y debajo, los creditos
+C 0x986a a esperar una tecla
+
+D 0x986d 0x9894 texto_teclado 1 TECLADO. El segundo byte (0x986E) es a la vez el video inverso y la opcion elegida
+F 0x986d 9,12,5,12,1
+D 0x9894 0x98bd texto_joystick 2 JOYSTICK; 0x9895, su video inverso
+F 0x9894 9,13,5,13,1
+D 0x98bd 0x992a texto_jugar 0 JUGAR y ADAPTACION MJB  GRAFICOS DINAMIC
+F 0x98bd 9,10,5,10,5,32,5,32,1
+
+L 0x992a menu Espera el 1, el 2 o el 0
+C 0x992a fila 0 del teclado: los numeros
+C 0x992c 0: pulsada
+C 0x992f la tecla 1
+C 0x9933 la tecla 2
+C 0x9937 la tecla 0
+C 0x993b ninguna: otra vez
+L 0x993d elige_teclado
+C 0x993d apaga JOYSTICK
+C 0x9941 y enciende TECLADO
+C 0x9945 y se repinta
+L 0x9948 elige_joystick
+C 0x9948 apaga TECLADO
+C 0x994c y enciende JOYSTICK
+C 0x9950 y se repinta
+L 0x9953 empieza_partida
+C 0x9954 las tres iniciales
+C 0x9957 fuera las iniciales
+C 0x995a la ficha del combate
+C 0x995e teclado (1) o joystick (0)
+C 0x9964 el liston de ataque del primer rival
+C 0x9968 el numero del retrato de Rocky, que nadie mira
+L 0x996c nueva_vuelta Los cuatro rivales desde el primero. Aqui se vuelve tras ser campeon, sin tocar el liston de ataque
+C 0x996d la fase 2 empezara por el segundo rival
+C 0x9970 lo leera 0x9A7D
+C 0x9973 lo que pasa al ganar al cuarto
+C 0x9976 lo leera 0x9A5E
+L 0x997b ficha_del_rival A = rival, D = liston de defensa, E = pasos de amago
+C 0x997b el retrato. Tras ser campeon, IX no es la ficha: ver 0x996C
+C 0x997e a cuantos golpes se cubre
+C 0x9981 cuanto avisa
+C 0x9984 estas dos energias las pone luego 0x9ADD
+L 0x998c rival_1
+C 0x998c CIMBEL-LIN
+C 0x998d defensa 0x40
+C 0x998f avisa con 2 pasos o 3
+C 0x9994 a pelear
+C 0x9997 C = 1: ha ganado el rival
+C 0x9999 HAS PERDIDO
+C 0x999f PREPARATE PARA LA SIGUIENTE
+C 0x99a5 la espera para leerlo
+C 0x99ad la campana
+C 0x99b0 el segundo rival
+L 0x99b2 fase_2 La entrada de la segunda fase: pone el destino de la tercera
+C 0x99b3 la tercera empezara por el tercer rival
+C 0x99b9 lo que pasa al ganar al cuarto
+L 0x99bf rival_2
+C 0x99c4 el liston de ataque baja 0x20 en cada combate, sin tope: del 0x01 pasa a 0xE1
+C 0x99c7 un rival mas agresivo
+C 0x99cc TED MATARE
+C 0x99ce defensa 0x60
+C 0x99d0 avisa con 2 pasos o 3
+C 0x99d5 a pelear
+C 0x99d9 ha ganado el rival
+C 0x99df HAS VUELTO A VENCER, PREPARATE
+C 0x99e5 la espera para leerlo
+C 0x99ed la campana
+L 0x99f2 fase_3 La entrada de la tercera fase
+C 0x99f3 la cuarta empezara por el cuarto rival
+C 0x99f9 lo que pasa al ganar al cuarto
+L 0x99ff rival_3
+C 0x9a04 el del combate anterior
+C 0x9a07 otra vez 0x20 menos
+C 0x9a0c JANSEN SINO
+C 0x9a0e defensa 0x80
+C 0x9a10 avisa con 2 pasos o 3
+C 0x9a15 a pelear
+C 0x9a19 ha ganado el rival
+C 0x9a1f ENHORABUENA, LO CONSEGUISTE
+C 0x9a25 la espera para leerlo
+C 0x9a2d la campana
+L 0x9a32 fase_4 La entrada de la cuarta fase, un solo combate
+C 0x9a33 al ganarlo, el final
+C 0x9a39 no se llega a usar: 0x996D lo vuelve a poner
+L 0x9a3f rival_4
+C 0x9a44 el del combate anterior
+C 0x9a47 y 0x20 menos
+C 0x9a4c FIGHTER BULL
+C 0x9a4e defensa 0x50
+C 0x9a50 avisa con un paso o dos
+C 0x9a55 a pelear
+C 0x9a59 ha ganado el rival
+C 0x9a5e 0x9A62, o 0x9A81 en la ultima fase
+L 0x9a62 fase_ganada
+C 0x9a62 el rotulo que crece
+C 0x9a65 y su melodia
+C 0x9a6b SIGUIENTE FASE
+C 0x9a71 la espera para leerlo
+C 0x9a79 la campana
+L 0x9a7c a_la_fase_siguiente
+C 0x9a7d 0x99B2, 0x99F2 o 0x9A32
+C 0x9a80 al combate que toque
+L 0x9a81 campeon Se acabo la cuarta fase
+C 0x9a81 YA ERES EL CAMPEON MUNDIAL
+C 0x9a87 el rotulo que crece
+C 0x9a8a un rato con el rotulo puesto
+C 0x9a92 la campana, y vuelta a empezar
+C 0x9a98 tendria que ser CIMBEL-LIN, pero IX se ha quedado en 0x9720
+L 0x9a9b has_perdido
+C 0x9a9e HAS PERDIDO
+C 0x9aa4 la espera para leerlo
+C 0x9aac el rotulo que crece
+C 0x9aaf y la melodia
+C 0x9ab2 otra espera
+C 0x9ab7 al menu
+D 0x9aba 0x9add texto_perdido HAS PERDIDO
+F 0x9aba 5,12,5,12,1
+
+L 0x9add pelea Un combate completo: a la tercera caida de cualquiera de los dos se acaba. C = 1 pierde el jugador, 2 el rival
+C 0x9ae2 104 de energia para cada uno
+C 0x9ae5 la del jugador, al levantarse
+C 0x9ae8 y la del rival
+C 0x9aea la energia con la que entran al asalto
+C 0x9aee y la del jugador
+L 0x9af2 asalto
+C 0x9af4 los dos en guardia
+C 0x9af8 el dibujo 0
+C 0x9afb las letras pequenas, para las iniciales
+C 0x9afe la fuente de la BIOS, copiada en 0xA000
+C 0x9b01 a pelear
+C 0x9b04 y otra vez las grandes
+C 0x9b0c quien ha caido
+C 0x9b0e 2: el rival
+C 0x9b10 la cuenta
+C 0x9b13 la energia con la que se levanto la ultima vez
+C 0x9b16 104, 80, 56: con 56 ya no se levanta
+C 0x9b18 vuelve con C = 1
+C 0x9b19 se levanta con 24 puntos menos
+C 0x9b1b la guarda para la proxima caida
+C 0x9b1e y entra con ella al asalto que viene
+C 0x9b21 el rival sigue con la que tenia
+C 0x9b27 las tres posturas de la caida, al reves
+C 0x9b2c el dibujo 18
+L 0x9b2e se_levanta
+C 0x9b34 18, 17, 16
+C 0x9b35 un rato cada una
+C 0x9b3d otra vez a pelear
+L 0x9b3f ha_caido_el_rival
+C 0x9b3f la cuenta
+C 0x9b42 la energia con la que se levanto la ultima vez
+C 0x9b45 las mismas dos caidas
+C 0x9b47 vuelve con C = 2
+C 0x9b48 y los mismos 24 puntos
+C 0x9b4a la guarda para la proxima caida
+C 0x9b4d y entra con ella al asalto que viene
+C 0x9b50 el jugador sigue con la que tenia
+C 0x9b56 el rival vuelve a levantarse: dibujos 20 y 19
+C 0x9b5b todavia no se le ve
+C 0x9b68 ya asoma
+C 0x9b70 otra vez a pelear
+
+L 0x9b72 cuenta_de_la_caida Dieciseis vueltas del publico agitandose, con el rugido puesto
+C 0x9b72 el rugido
+C 0x9b75 dieciseis veces
+L 0x9b77 cuenta_vuelta
+C 0x9b80 publico izquierdo, dibujo 0
+C 0x9b84 la esquina izquierda
+C 0x9b8f publico derecho, dibujo 2
+C 0x9b94 la derecha
+C 0x9b9f izquierdo, dibujo 1
+C 0x9ba4 la izquierda, cambiada
+C 0x9baf derecho, dibujo 3
+C 0x9bb4 la derecha, cambiada
+C 0x9bba silencio
+
+L 0x9bc1 borra_pantalla Dibujos a cero y colores blanco sobre negro
+C 0x9bc2 los 6 KB de dibujos
+C 0x9bcc los 6 KB de colores
+C 0x9bd2 blanco sobre negro
+
+L 0x9bd8 campana La campana en el centro, vibrando 16 veces
+C 0x9bd8 dieciseis veces
+L 0x9bda campanada
+C 0x9bdb la campana quieta
+C 0x9bdd el dibujo 1
+C 0x9be3 un tono
+C 0x9be9 la campana vibrando
+C 0x9beb el dibujo 2
+C 0x9bf1 y otro un poco mas grave
+D 0x9bfb 0x9c0a sonido_campana_1 Siete registros del PSG: canal A con periodo 0x113 (407 Hz) y envolvente que se apaga
+F 0x9bfb 1,2
+D 0x9c0a 0x9c19 sonido_campana_2 Lo mismo con periodo 0x114
+F 0x9c0a 1,2
+
+L 0x9c19 pide_iniciales INTRODUCE TUS INICIALES: tres letras; RETURN acaba
+C 0x9c1a fuera el menu
+C 0x9c1d el rotulo
+C 0x9c23 empiezan en AAA
+C 0x9c2c la tercera
+C 0x9c2d y sus mitades de abajo, aaa
+C 0x9c37 AAA, dos filas
+L 0x9c3a pide_letra
+C 0x9c3a una tecla: letra, espacio o RETURN
+C 0x9c3e una pausa, para que una pulsacion no cuente muchas veces
+C 0x9c44 RETURN: listo
+C 0x9c47 el espacio vale
+C 0x9c4b y de la A a la Z
+C 0x9c4d ni cifras ni codigos raros
+C 0x9c51 mas alla de la Z tampoco
+L 0x9c53 mete_letra
+C 0x9c54 un pitido con el tono sacado de la letra
+C 0x9c55 dos bits de la letra, al byte alto
+C 0x9c59 lo que dura
+C 0x9c5f las otras dos se corren a la izquierda
+C 0x9c62 la segunda pasa a ser la primera
+C 0x9c68 y la tercera, la segunda
+C 0x9c6b y tambien sus mitades de abajo
+C 0x9c78 la nueva, a la derecha
+C 0x9c7b la minuscula es la mitad de abajo; con el espacio, el codigo 0x40
+C 0x9c80 y se repintan
+
+L 0x9c85 pinta_iniciales Las dos mitades de las tres letras
+C 0x9c86 fila 12, columna 14
+C 0x9c8c las letras
+C 0x9c92 fila 13, la mitad de abajo
+C 0x9c98 sus mitades de abajo
+D 0x9c9f 0x9cd8 texto_iniciales_pide INTRODUCE TUS INICIALES
+F 0x9c9f 5,23,5,23,1
+D 0x9cd8 0x9cde texto_sitio_arriba Fila 12, columna 14, blanco
+F 0x9cd8 6
+D 0x9cde 0x9ce4 texto_sitio_abajo Fila 13, columna 14, verde
+F 0x9cde 6
+D 0x9ce4 0x9cec ficha La ficha del combate: mando, energia del rival, del jugador, rival, un 1 sin uso, liston de ataque, de defensa y pasos de amago
+F 0x9ce4 8
+D 0x9cec 0x9cf0 iniciales Las tres iniciales y el 0xFF de fin de texto
+F 0x9cec 4
+D 0x9cf0 0x9cf4 iniciales_abajo Sus mitades de abajo
+F 0x9cf0 4
+D 0x9cf4 0x9cf8 destinos 0x9CF4: donde empieza la fase siguiente. 0x9CF6: que pasa al ganar al cuarto rival
+F 0x9cf4 w1
+D 0x9cf8 0x9cfa energia_al_levantarse La del jugador (0x9CF8) y la del rival (0x9CF9)
+D 0x9cfa 0x9d3b texto_preparate PREPARATE PARA LA SIGUIENTE
+F 0x9cfa 5,27,5,27,1
+D 0x9d3b 0x9d86 texto_vuelto_a_vencer HAS VUELTO A VENCER   PREPARATE!
+F 0x9d3b 5,32,5,32,1
+D 0x9d86 0x9dcb texto_enhorabuena ENHORABUENA!!! LO CONSEGUISTE
+F 0x9d86 5,29,5,29,1
+D 0x9dcb 0x9df2 texto_siguiente_fase SIGUIENTE FASE
+F 0x9dcb 5,14,5,14,1
+
+L 0x9df2 rotulo_que_crece ROCKY en tres tamanos, cada uno encima del anterior
+C 0x9df2 un respiro
+C 0x9df5 fila 9, columna 13
+C 0x9df8 los colores del pequeno
+C 0x9dfb 32 lineas
+C 0x9dfd por 6 bytes
+C 0x9e01 primero los colores
+C 0x9e06 y el dibujo
+C 0x9e09 y encima, el dibujo
+C 0x9e0f fila 8, columna 11
+C 0x9e12 el mediano: 48 lineas por 11 bytes
+C 0x9e20 su dibujo
+C 0x9e29 fila 7, columna 8
+C 0x9e2c el grande: 64 lineas por 16 bytes
+C 0x9e2f 64 lineas
+C 0x9e31 16 bytes de ancho
+C 0x9e3a su dibujo
+
+L 0x9e41 espera_rotulo Tres esperas entre tamano y tamano
+L 0x9e44 espera_rotulo_una
+C 0x9e45 0x10 x 256 vueltas
+
+L 0x9e4e vuelca_rotulo B lineas de C bytes, de HL a la VRAM DE
+C 0x9e51 una linea
+C 0x9e59 C x 8: lo que ha avanzado por la VRAM
+C 0x9e60 vuelve al principio de la linea
+C 0x9e63 y baja una
+C 0x9e67 siguiente linea
+
+L 0x9e6a baja_linea DE pasa a la linea de pixeles de debajo
+C 0x9e6d la ultima de la casilla?
+C 0x9e6f no
+C 0x9e72 a la primera de la fila siguiente
+C 0x9e75 +249
+L 0x9e79 baja_linea_dentro
+
+L 0x9e7b colorea_rotulo Los colores de un rotulo: B/8 filas de C casillas
+C 0x9e7d de los dibujos a los colores: 0x2000 mas arriba
+C 0x9e81 de lineas a casillas
+L 0x9e87 colorea_rotulo_fila
+C 0x9e8a colores en formato Spectrum
+C 0x9e90 vuelve a la primera columna
+C 0x9e96 E menos el ancho
+C 0x9e9a la fila de abajo
+
+L 0x9ea4 lee_letra Espera una tecla y devuelve su letra, 0x20 con el espacio, 0x0D con RETURN y 0 con otra
+C 0x9ea4 desde la fila 0
+L 0x9ea5 lee_letra_fila
+C 0x9ea6 0xFF si no hay ninguna pulsada
+C 0x9ea9 0xFF: ninguna pulsada
+C 0x9eaf las filas 0 a 8, y vuelta a empezar
+L 0x9eb5 lee_letra_hay
+C 0x9eb5 un 1, tecla pulsada
+L 0x9eba lee_letra_bit
+C 0x9eba busca la de menor bit
+C 0x9ebc era este
+L 0x9ec1 lee_letra_codigo
+C 0x9ec2 fila x 8 + bit
+C 0x9ec9 fila 8, bit 0: espacio
+C 0x9ecd fila 7, bit 7: RETURN
+C 0x9ed1 las letras van seguidas: de la fila 2, bit 6, a la fila 5, bit 7
+C 0x9ed3 cifras y signos: no
+C 0x9ed7 mas alla de la Z: tampoco
+C 0x9edd la tabla de letras
+C 0x9ee1 cambia el desplazamiento del ld de 0x9EE4
+C 0x9ee4 la letra
+L 0x9eea no_es_letra
+L 0x9eec es_espacio
+L 0x9eef es_return
+D 0x9ef2 0x9f0c letras_del_teclado De la A a la Z, en el orden de la matriz del MSX
+F 0x9ef2 26
+D 0x9f0c 0xa000 resto_de_dibujo Restos: los mismos 244 bytes que hay en 0x620C, un trozo del dibujo 11 del centro. Las letras pequenas empiezan en 0xA000
+F 0x9f0c 12
+D 0xa000 0xa1da letras_pequenas Las letras del MSX, del espacio a la Z: los mismos 474 bytes que en la BIOS. Las usan las iniciales sobre el retrato
+F 0xa000 8
+
+L 0xa1da baja_rutinas Copia el final de ASSEM a 0x0100, donde estan preparadas para ejecutarse
+C 0xa1da el final de ASSEM: el modulo `rutinas`
+C 0xa1dd la pagina 0, ya RAM desde CONF
+C 0xa1e0 510 bytes: 0x0100 a 0x02FD
